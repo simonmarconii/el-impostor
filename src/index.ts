@@ -27,6 +27,16 @@ io.on('connection', (socket: Socket) => {
         console.log('join room', username, id);
         joinRoom(username, socket, id, callback);
     });
+    //-------------------------------------------------
+    socket.on('start-game', (id, callback) => {
+        console.log('start game', id);
+        startGame(id, callback);
+    });
+    //-------------------------------------------------
+    socket.on('stop-game', (id, callback) => {
+        console.log('stop game', id);
+        stopGame(id, callback);
+    });
 });
 
 function createRoom(username: string, socket: Socket, callback: Function) {
@@ -44,6 +54,22 @@ function joinRoom(username: string, socket: Socket, roomId: string, callback: Fu
     if(!room) return callback({success: false});
     room.addPlayer(user);
     socket.join(room.id);
+    io.to(room.id).emit("update-room", room.getRoom());
+    return callback({success: true, room: room.getRoom()});
+}
+
+function startGame(roomId: string, callback: Function) {
+    const room = rooms.find(room => room.id === roomId);
+    if(!room) return callback({success: false});
+    room.startGame()
+    io.to(room.id).emit("update-room", room.getRoom());
+    return callback({success: true, room: room.getRoom()});
+}
+
+function stopGame(roomId: string, callback: Function) {
+    const room = rooms.find(room => room.id === roomId);
+    if(!room) return callback({success: false});
+    room.stopGame();
     io.to(room.id).emit("update-room", room.getRoom());
     return callback({success: true, room: room.getRoom()});
 }
