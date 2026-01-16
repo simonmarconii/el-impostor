@@ -1,9 +1,11 @@
 export class Player {
     username: string;
+    img: string;
     impostor: boolean;
 
-    constructor(username: string) {
+    constructor(username: string, img: string) {
         this.username = username;
+        this.img = img;
         this.impostor = false;
     }
 
@@ -18,6 +20,8 @@ export class Player {
     getPlayer() {
         return {
             username: this.username,
+            img: this.img,
+            impostor: this.impostor,
         }
     }
 }

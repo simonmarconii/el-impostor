@@ -15,17 +15,28 @@ server.listen(3000, () => {
 
 let rooms: Room[] = [];
 
+type CreateRoomArgs = {
+    username: string;
+    img: string;
+}
+
+type JoinRoomArgs = {
+    username: string;
+    img: string;
+    id: `${string}-${string}-${string}-${string}-${string}`;
+}
+
 io.on('connection', (socket: Socket) => {
     console.log('New client connected', socket.id);
     //-------------------------------------------------
-    socket.on("create-room", (username, callback) => {
-        console.log('create room', username);
-        createRoom(username, socket, callback);
+    socket.on("create-room", (args, callback) => {
+        console.log('create room', args.username);
+        createRoom(args, socket, callback);
     })
     //-------------------------------------------------
-    socket.on("join-room", (username, id, callback) => {
-        console.log('join room', username, id);
-        joinRoom(username, socket, id, callback);
+    socket.on("join-room", (args, callback) => {
+        console.log('join room', args.username, args.id);
+        joinRoom(args, socket, callback);
     });
     //-------------------------------------------------
     socket.on('start-game', (id, callback) => {
@@ -37,20 +48,27 @@ io.on('connection', (socket: Socket) => {
         console.log('stop game', id);
         stopGame(id, callback);
     });
+    //-------------------------------------------------
+    socket.on('close-room', (id, callback) => {
+        console.log('close room', id);
+        closeRoom(id, callback);
+    })
 });
 
-function createRoom(username: string, socket: Socket, callback: Function) {
-    const roomArgs = {
+function createRoom(args: CreateRoomArgs, socket: Socket, callback: Function) {
+    const joinRoomArgs: JoinRoomArgs = {
         id: crypto.randomUUID(),
+        username: args.username,
+        img: args.img,
     };
-    const room = new Room(roomArgs);
+    const room = new Room(joinRoomArgs.id);
     rooms.push(room);
-    joinRoom(username, socket, room.id, callback);
+    joinRoom(joinRoomArgs, socket, callback);
 }
 
-function joinRoom(username: string, socket: Socket, roomId: string, callback: Function) {
-    const user = new Player(username);
-    const room = rooms.find(room => room.id === roomId);
+function joinRoom(args: JoinRoomArgs, socket: Socket, callback: Function) {
+    const user = new Player(args.username, args.img);
+    const room = rooms.find(room => room.id === args.id);
     if(!room) return callback({success: false});
     room.addPlayer(user);
     socket.join(room.id);
@@ -71,5 +89,14 @@ function stopGame(roomId: string, callback: Function) {
     if(!room) return callback({success: false});
     room.stopGame();
     io.to(room.id).emit("update-room", room.getRoom());
+    return callback({success: true, room: room.getRoom()});
+}
+
+function closeRoom(roomId: string, callback: Function) {
+    const room = rooms.find(room => room.id === roomId);
+    if(!room) return callback({success: false});
+    room.close();
+    io.to(room.id).emit("update-room", room.getRoom());
+    rooms = rooms.filter(room => room.id !== roomId);
     return callback({success: true, room: room.getRoom()});
 }

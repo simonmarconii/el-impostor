@@ -8,12 +8,18 @@ export class Room {
     players: Player[];
     state: RoomState;
     footballer: string | null;
+    popUp: boolean;
+    isClose: boolean;
+    startPlayer: string | null;
 
-    constructor(args: {id: `${string}-${string}-${string}-${string}-${string}`}) {
-        this.id = args.id;
+    constructor(id: `${string}-${string}-${string}-${string}-${string}`) {
+        this.id = id;
         this.players = [];
         this.state = "waiting";
         this.footballer = null;
+        this.popUp = false;
+        this.isClose = false;
+        this.startPlayer = null;
     }
 
     addPlayer(player: Player) {
@@ -27,7 +33,9 @@ export class Room {
         this.state = "in-game";
         const randomIndex = Math.floor(Math.random() * FOOTBALLER.length);
         this.footballer = FOOTBALLER[randomIndex].nombre;
+        this.popUp = true;
         this.putPlayerImpostor();
+        this.putStartPlayer();
     }
 
     putPlayerImpostor() {
@@ -39,7 +47,14 @@ export class Room {
         if(this.state !== 'in-game') return;
         this.state = 'waiting';
         this.footballer = null;
+        this.popUp = false;
         this.putAllNoImpostor();
+        this.startPlayer = null;
+    }
+
+    close() {
+        this.isClose = true;
+        this.state = 'ended';
     }
 
     putAllNoImpostor() {
@@ -48,12 +63,20 @@ export class Room {
         });
     }
 
+    putStartPlayer() {
+        const randomIndex = Math.floor(Math.random() * this.players.length);
+        this.startPlayer = this.players[randomIndex].username;
+    }
+
     getRoom() {
         return {
             id: this.id,
             players: this.players,
             state: this.state,
             footballer: this.footballer,
+            popUp: this.popUp,
+            isClose: this.isClose,
+            startPlayer: this.startPlayer,
         };
     }
 }
