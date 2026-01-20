@@ -3,14 +3,17 @@ import { createServer } from 'node:http';
 import { Server, Socket } from 'socket.io';
 import { Player } from './classes/player.js';
 import { Room } from './classes/room.js';
+import { config } from 'dotenv';
 
 const app = express();
 const server = createServer(app);
 
 const io = new Server(server, {cors: {origin: "*"}});
 
-server.listen(3000, () => {
-    console.log('Server listening on port 3000');
+config();
+
+server.listen( process.env.PORT || 3000, () => {
+    console.log('Server listening on port', process.env.PORT);
 })
 
 let rooms: Room[] = [];
