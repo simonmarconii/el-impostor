@@ -1,5 +1,6 @@
-import { FOOTBALLER } from "../data/footballers";
-import { Player } from "./player";
+import { FOOTBALLER } from "../data/footballers.js";
+import type { Player } from "./player.js";
+
 
 export type RoomState = "waiting" | "in-game" | "ended";
 
@@ -32,7 +33,7 @@ export class Room {
         if(this.state !== "waiting") return;
         this.state = "in-game";
         const randomIndex = Math.floor(Math.random() * FOOTBALLER.length);
-        this.footballer = FOOTBALLER[randomIndex].nombre;
+        this.footballer = FOOTBALLER[randomIndex]!.nombre;
         this.popUp = true;
         this.putPlayerImpostor();
         this.putStartPlayer();
@@ -40,7 +41,7 @@ export class Room {
 
     putPlayerImpostor() {
         const randomIndex = Math.floor(Math.random() * this.players.length);
-        this.players[randomIndex].putImpostor();
+        this.players[randomIndex]!.putImpostor();
     }
 
     stopGame() {
@@ -72,7 +73,7 @@ export class Room {
 
     putStartPlayer() {
         const randomIndex = Math.floor(Math.random() * this.players.length);
-        this.startPlayer = this.players[randomIndex].username;
+        this.startPlayer = this.players[randomIndex]!.username;
     }
 
     getRoom() {

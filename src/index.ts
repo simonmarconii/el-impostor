@@ -1,8 +1,8 @@
 import express from 'express';
 import { createServer } from 'node:http';
 import { Server, Socket } from 'socket.io';
-import { Room } from './classes/room';
-import { Player } from './classes/player';
+import { Player } from './classes/player.js';
+import { Room } from './classes/room.js';
 
 const app = express();
 const server = createServer(app);
