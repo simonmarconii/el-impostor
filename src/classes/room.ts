@@ -55,6 +55,13 @@ export class Room {
     close() {
         this.isClose = true;
         this.state = 'ended';
+        this.players = [];
+    }
+
+    disconnect(username: string) {
+        const exists = this.players.find(p => p.username === username);
+        if(!exists) return;
+        this.players = this.players.filter(player => player.username !== username);
     }
 
     putAllNoImpostor() {

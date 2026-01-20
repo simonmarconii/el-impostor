@@ -11,7 +11,7 @@
     "install-build": "npm install && npm run build"
   },
   "keywords": [],
-  "author": "",
+  "author": "Simon",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
