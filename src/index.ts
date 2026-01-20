@@ -32,35 +32,35 @@ type DisconnectPlayerArgs = {
 }
 
 io.on('connection', (socket: Socket) => {
-    //console.log('New client connected', socket.id);
+    console.log('New client connected', socket.id);
     //-------------------------------------------------
     socket.on("create-room", (args, callback) => {
-        //console.log('create room', args.username);
+        console.log('create room', args.username);
         createRoom(args, socket, callback);
     })
     //-------------------------------------------------
     socket.on("join-room", (args, callback) => {
-        //console.log('join room', args.username, args.id);
+        console.log('join room', args.username, args.id);
         joinRoom(args, socket, callback);
     });
     //-------------------------------------------------
     socket.on('start-game', (id, callback) => {
-        //console.log('start game', id);
+        console.log('start game', id);
         startGame(id, callback);
     });
     //-------------------------------------------------
     socket.on('stop-game', (id, callback) => {
-        //console.log('stop game', id);
+        console.log('stop game', id);
         stopGame(id, callback);
     });
     //-------------------------------------------------
     socket.on('close-room', (id, callback) => {
-        //console.log('close room', id);
+        console.log('close room', id);
         closeRoom(id, callback);
     })
     //-------------------------------------------------
     socket.on('disconnect-player', (args, callback) => {
-        //console.log('player disconnect');
+        console.log('player disconnect');
         disconnectPlayer(args, callback);
     })
 });
