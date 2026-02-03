@@ -41,7 +41,7 @@ export class Impostor {
   canStartGame() {
     return (
       this.serverService.userService.username() === this.room().players[0]?.username && 
-      this.room().state === 'waiting' //&& this.players().length >= 3;
+      this.room().state === 'waiting' && this.room().players.length >= 3
     )
   }
 
@@ -114,7 +114,7 @@ export class Impostor {
     if(this.impostor()) {
       return "text-red-500 text-5xl";
     }else {
-      return 'text-3xl';
+      return 'text-3xl text-black';
     }
   }
 
