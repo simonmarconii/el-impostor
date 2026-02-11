@@ -41,7 +41,7 @@ export class Impostor {
   canStartGame() {
     return (
       this.serverService.userService.username() === this.room().players[0]?.username && 
-      this.room().state === 'waiting' && this.room().players.length >= 3
+      this.room().state === 'waiting' //&& this.room().players.length >= 3
     )
   }
 

@@ -10,11 +10,16 @@ import { MatCard, MatCardHeader, MatCardTitle, MatCardContent } from "@angular/m
 })
 export class PopUp {
   @Input() isOpen: boolean = false; 
+  @Input() closeTitle: boolean = false;
   @Input() title: string = '';
   @Input() titleStyle: string = '';
   @Output() closePopUp = new EventEmitter<void>();
   
   close() {
     this.closePopUp.emit();
+  }
+
+  toggleVisibility() {
+    this.closeTitle = !this.closeTitle;
   }
 }

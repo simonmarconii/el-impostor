@@ -9,7 +9,7 @@
                 <div 
                 *ngFor="let avatar of avatars" 
                 (click)="selectAvatar(avatar)"
-                class="border rounded-sm p-1 size-40 cursor-pointer bg-white"
+                class="border rounded-sm p-1 size-28 lg:size-40 cursor-pointer bg-white"
                 [class.ring-2]="selectedAvatar === avatar"
                 [class.ring-blue-500]="selectedAvatar === avatar"
                 >
