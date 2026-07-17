@@ -1,4 +1,7 @@
+import { FOOTBALL_BADGES } from "../data/football-badges.js";
 import { FOOTBALLER } from "../data/footballers.js";
+import { STREAMERS } from "../data/streamers.js";
+import type { modeGameType } from "../index.js";
 import type { Player } from "./player.js";
 
 
@@ -29,11 +32,24 @@ export class Room {
         this.players.push(player);
     }
 
-    startGame() {
+    startGame(mode: modeGameType) {
         if(this.state !== "waiting") return;
         this.state = "in-game";
-        const randomIndex = Math.floor(Math.random() * FOOTBALLER.length);
-        this.footballer = FOOTBALLER[randomIndex]!.nombre;
+        let randomIndex = 0;
+        switch (mode) {
+            case 'footballers':
+                randomIndex = Math.floor(Math.random() * FOOTBALLER.length);
+                this.footballer = FOOTBALLER[randomIndex]!.nombre;
+                break;
+            case 'streamers':
+                randomIndex = Math.floor(Math.random() * STREAMERS.length);
+                this.footballer = STREAMERS[randomIndex]!.nombre;
+                break;
+            case 'football-badge':
+                randomIndex = Math.floor(Math.random() * FOOTBALL_BADGES.length);
+                this.footballer = FOOTBALL_BADGES[randomIndex]!.nombre;
+                break;
+        }
         this.popUp = true;
         this.putPlayerImpostor();
         this.putStartPlayer();

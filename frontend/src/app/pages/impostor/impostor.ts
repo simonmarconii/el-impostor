@@ -14,6 +14,8 @@ export type Player = {
   impostor: boolean;
 }
 
+export type modeGameType = 'footballers' | 'streamers' | 'football-badge';
+
 @Component({
   selector: 'app-impostor',
   imports: [CommonModule, MatCardModule, MatButtonModule, PopUp, MatIconModule, RouterModule, Background],
@@ -28,6 +30,7 @@ export class Impostor {
   shortUrl: string = '';
   isPopUpOpen = this.room().popUp;
   isClose: boolean = false;
+  modeGame: modeGameType = 'footballers';
 
   constructor() {
     this.url = window.location.href;
@@ -41,7 +44,7 @@ export class Impostor {
   canStartGame() {
     return (
       this.serverService.userService.username() === this.room().players[0]?.username && 
-      this.room().state === 'waiting' && this.room().players.length >= 3
+      this.room().state === 'waiting'
     )
   }
 
@@ -67,7 +70,7 @@ export class Impostor {
 
   startGame() {
     this.openPopUp();
-    this.serverService.startGame(this.id()!);
+    this.serverService.startGame(this.id()!, this.modeGame);
   }
 
   stopGame() {
@@ -116,6 +119,17 @@ export class Impostor {
     }else {
       return 'text-3xl text-black';
     }
+  }
+
+  setModeGame(mode: modeGameType) {
+    this.modeGame = mode;
+  }
+
+  error() {
+    if(this.serverService.error()) {
+      return this.serverService.error();
+    }
+    return null;
   }
 
   copyUrl() {

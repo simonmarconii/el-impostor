@@ -29,41 +29,47 @@ type JoinRoomArgs = {
     id: `${string}-${string}-${string}-${string}-${string}`;
 }
 
+export type modeGameType = 'footballers' | 'streamers' | 'football-badge';
+
+type StartGameArgs = {
+    id: `${string}-${string}-${string}-${string}-${string}`;
+    mode: modeGameType;
+}
+
 type DisconnectPlayerArgs = {
     username: string;
     id: `${string}-${string}-${string}-${string}-${string}`;
 }
 
 io.on('connection', (socket: Socket) => {
-    console.log('New client connected', socket.id);
     //-------------------------------------------------
     socket.on("create-room", (args, callback) => {
-        console.log('create room', args.username);
+        //console.log('create room', args.username);
         createRoom(args, socket, callback);
     })
     //-------------------------------------------------
     socket.on("join-room", (args, callback) => {
-        console.log('join room', args.username, args.id);
+        //console.log('join room', args.username, args.id);
         joinRoom(args, socket, callback);
     });
     //-------------------------------------------------
-    socket.on('start-game', (id, callback) => {
-        console.log('start game', id);
-        startGame(id, callback);
+    socket.on('start-game', (args, callback) => {
+        //console.log('start game', args.id);
+        startGame(args, callback);
     });
     //-------------------------------------------------
     socket.on('stop-game', (id, callback) => {
-        console.log('stop game', id);
+        //console.log('stop game', id);
         stopGame(id, callback);
     });
     //-------------------------------------------------
     socket.on('close-room', (id, callback) => {
-        console.log('close room', id);
+        //console.log('close room', id);
         closeRoom(id, callback);
     })
     //-------------------------------------------------
     socket.on('disconnect-player', (args, callback) => {
-        console.log('player disconnect');
+        //console.log('player disconnect');
         disconnectPlayer(args, callback);
     })
 });
@@ -82,24 +88,32 @@ function createRoom(args: CreateRoomArgs, socket: Socket, callback: Function) {
 function joinRoom(args: JoinRoomArgs, socket: Socket, callback: Function) {
     const user = new Player(args.username, args.img);
     const room = rooms.find(room => room.id === args.id);
-    if(!room) return callback({success: false});
+    if(!room) return callback({success: false, message: 'Room not found'});
+    if(room.players.length >= 10) return callback({success: false, message: 'Room is full'});
     room.addPlayer(user);
     socket.join(room.id);
     io.to(room.id).emit("update-room", room.getRoom());
     return callback({success: true, room: room.getRoom()});
 }
 
-function startGame(roomId: string, callback: Function) {
-    const room = rooms.find(room => room.id === roomId);
-    if(!room) return callback({success: false});
-    room.startGame()
+function startGame(args: StartGameArgs, callback: Function) {
+    const room = rooms.find(room => room.id === args.id);
+    if(!room) {
+        return callback({success: false, message: 'Room not found'});
+    }
+    if(room.players.length < 3) {
+        return callback({success: false, message: 'Room has less than 3 players'});
+    }
+    room.startGame(args.mode);
     io.to(room.id).emit("update-room", room.getRoom());
     return callback({success: true, room: room.getRoom()});
 }
 
 function stopGame(roomId: string, callback: Function) {
     const room = rooms.find(room => room.id === roomId);
-    if(!room) return callback({success: false});
+    if(!room) {
+        return callback({success: false, message: 'Room not found'});
+    }
     room.stopGame();
     io.to(room.id).emit("update-room", room.getRoom());
     return callback({success: true, room: room.getRoom()});
@@ -107,7 +121,9 @@ function stopGame(roomId: string, callback: Function) {
 
 function closeRoom(roomId: string, callback: Function) {
     const room = rooms.find(room => room.id === roomId);
-    if(!room) return callback({success: false});
+    if(!room) {
+        return callback({success: false, message: 'Room not found'});
+    }
     room.close();
     io.to(room.id).emit("update-room", room.getRoom());
     rooms = rooms.filter(room => room.id !== roomId);
@@ -116,7 +132,9 @@ function closeRoom(roomId: string, callback: Function) {
 
 function disconnectPlayer(args: DisconnectPlayerArgs, callback: Function) {
     const room = rooms.find(room => room.id === args.id);
-    if(!room) return callback({success: false});
+    if(!room) {
+        return callback({success: false, message: 'Room not found'});
+    }
     room.disconnect(args.username);
     io.to(room.id).emit("update-room", room.getRoom());
     return callback({success: true, room: room.getRoom()});

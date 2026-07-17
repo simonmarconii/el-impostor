@@ -10,18 +10,18 @@
                     </button>
                 </div>
             </div>
-            <!--<div class="flex flex-col items-center gap-4">
+            <div class="flex flex-col items-center gap-4">
                 <div>
                     <h2 class="text-3xl text-white">Change mode</h2>
                 </div>
                 <div>
                     <div class="grid grid-cols-3 gap-4">
-                        <button mat-flat-button>Footballers</button>
-                        <button mat-flat-button>Streamers</button>
-                        <button mat-flat-button>Football badge</button>
+                        <button mat-flat-button [color]="modeGame === 'footballers' ? 'primary' : undefined" (click)="setModeGame('footballers')">Footballers</button>
+                        <button mat-flat-button [color]="modeGame === 'streamers' ? 'primary' : undefined" (click)="setModeGame('streamers')">Streamers</button>
+                        <button mat-flat-button [color]="modeGame === 'football-badge' ? 'primary' : undefined" (click)="setModeGame('football-badge')">Football badge</button>
                     </div>
                 </div>
-            </div>-->
+            </div>
             <div *ngIf="room()" class="flex flex-col gap-4">
                 <div>
                     <h2 class="text-3xl text-white">Players</h2>
@@ -53,6 +53,9 @@
                 <div class="">
                     <button mat-flat-button class="border rounded-sm cursor-pointer p-3" (click)="closeRoom()" [disabled]="!canCloseRoom()">Close Room</button>
                 </div>
+            </div>
+            <div class="flex justify-center">
+                <p class="text-red-500 text-xl" *ngIf="error()">{{error()}}</p>
             </div>
             <app-pop-up [isOpen]="room().popUp" [title]="titleChange()" [titleStyle]="titleStyle()" (closePopUp)="closePopUp()">
                 <div class="flex flex-col gap-4">

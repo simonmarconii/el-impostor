@@ -2,7 +2,7 @@ import { inject, Injectable, signal, NgZone } from '@angular/core';
 import { io } from 'socket.io-client';
 import { User } from './user';
 import { Router } from '@angular/router';
-import { Player } from '../pages/impostor/impostor';
+import { modeGameType, Player } from '../pages/impostor/impostor';
 import { environment } from '../../environments/environment';
 
 export type Room = {
@@ -31,6 +31,7 @@ export class Server {
     isClose: false, 
     startPlayer: null,
   })
+  error = signal<string | null>(null);
 
   constructor(private zone: NgZone) {
     this.server.on('connect', () => {
@@ -64,8 +65,12 @@ export class Server {
       });
   }
 
-  startGame(id: string) {
-    this.server.emitWithAck("start-game", id);
+  startGame(id: string, mode: modeGameType) {
+    this.server.emitWithAck("start-game", { id, mode }).then((response: {success: boolean, message?: string}) => {
+      if(!response.success) {
+        this.error.set(response.message || 'Error starting game');
+      }
+    });
   }
 
   stopGame(id: string) {
